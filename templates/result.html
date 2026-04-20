@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Fitness Plan | FitGenAI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .result-hero {
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #22c55e 100%);
+      padding: 60px 0 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .result-title {
+      color: #ffffff;
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .result-subtitle {
+      color: rgba(255,255,255,0.9);
+      font-size: 1.1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .result-container {
+      max-width: 1000px;
+      margin: -40px auto 60px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .result-card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 40px;
+      margin-bottom: 24px;
+    }
+    .result-card h2 {
+      color: #0f172a;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .metric-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .metric-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+    }
+    .metric-card h3 {
+      color: #64748b;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .metric-card p {
+      color: #0f766e;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .metric-card small {
+      color: #64748b;
+      font-size: 0.875rem;
+    }
+    .section-title {
+      color: #0f172a;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 32px 0 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+    .plan-table th {
+      background: #0f766e;
+      color: #ffffff;
+      padding: 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .plan-table td {
+      padding: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .plan-table tr:last-child td {
+      border-bottom: none;
+    }
+    .plan-table ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .plan-table li {
+      margin-bottom: 4px;
+      color: #475569;
+    }
+    .day-title {
+      color: #0f766e;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 24px 0 12px;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+      border-radius: 12px;
+      border-left: 4px solid #0f766e;
+    }
+    .rest-day {
+      color: #64748b;
+      font-style: italic;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .result-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin: 32px 0;
+    }
+    .feedback-section {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 40px;
+      margin-top: 32px;
+    }
+    .feedback-section h2 {
+      color: #0f172a;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .feedback-section p {
+      color: #64748b;
+      margin-bottom: 24px;
+    }
+    .feedback-form {
+      display: grid;
+      gap: 20px;
+    }
+    .feedback-form label {
+      color: #64748b;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .feedback-form input,
+    .feedback-form textarea {
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      color: #0f172a;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      background: #f8fafc;
+    }
+    .feedback-form input:focus,
+    .feedback-form textarea:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
+      background: #ffffff;
+    }
+    .feedback-form textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    @media (max-width: 600px) {
+      .result-actions {
+        flex-direction: column;
+      }
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="main-nav">
+  <div class="nav-brand">FitGenAI</div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/profile">Profile</a></li>
+    <li><a href="/chatbot">Chat</a></li>
+    <li><a href="/progress">Progress</a></li>
+    <li><a href="/logout">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="result-hero">
+  <h1 class="result-title">Your AI Fitness Plan</h1>
+  <p class="result-subtitle">Personalized just for you</p>
+</div>
+
+<div class="result-container">
+
+  <!-- METRICS -->
+  <div class="result-card">
+    <h2>Your Metrics</h2>
+    <div class="metrics">
+      <div class="metric-card">
+        <h3>BMI</h3>
+        <p>{{ data.BMI }}</p>
+        <small>{{ data.Status }}</small>
+      </div>
+
+      <div class="metric-card">
+        <h3>Calories</h3>
+        <p>{{ data.Calories }}</p>
+        <small>kcal / day</small>
+      </div>
+
+      <div class="metric-card">
+        <h3>Workout</h3>
+        <p>{{ data.WorkoutType | title }}</p>
+        <small>Plan</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIET TABLE -->
+  <div class="result-card">
+    <h2>Indian Diet Plan 🥗</h2>
+    <table class="plan-table">
+      <tr>
+        <th>Meal</th>
+        <th>Indian Food Items</th>
+      </tr>
+      <tr>
+        <td><strong>Breakfast</strong></td>
+        <td>
+          <ul>
+            {% for item in data.Breakfast %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+      </tr>
+      {% if data['Morning Snack'] %}
+      <tr>
+        <td><strong>Morning Snack</strong></td>
+        <td>
+          <ul>
+            {% for item in data['Morning Snack'] %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td><strong>Lunch</strong></td>
+        <td>
+          <ul>
+            {% for item in data.Lunch %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+      </tr>
+      {% if data['Evening Snack'] %}
+      <tr>
+        <td><strong>Evening Snack</strong></td>
+        <td>
+          <ul>
+            {% for item in data['Evening Snack'] %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td><strong>Dinner</strong></td>
+        <td>
+          <ul>
+            {% for item in data.Dinner %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- WORKOUT TABLE -->
+  <div class="result-card">
+    <h2>
+      {% if data.WorkoutType == "home" %}
+        Home Workout Plan (Weekly)
+      {% else %}
+        Gym Workout Plan (Weekly)
+      {% endif %}
+    </h2>
+
+    {% for day, details in data.WorkoutPlan.items() %}
+      <h3 class="day-title">{{ day }}</h3>
+
+      {% if details is string %}
+        <p class="rest-day">{{ details }}</p>
+      {% else %}
+        <table class="plan-table">
+          <tr>
+            <th>Muscle Group</th>
+            <th>Exercises</th>
+          </tr>
+
+          {% for muscle, exercises in details.items() %}
+          <tr>
+            <td><strong>{{ muscle }}</strong></td>
+            <td>
+              <ul>
+                {% for ex in exercises %}
+                  <li>{{ ex }}</li>
+                {% endfor %}
+              </ul>
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="result-actions">
+    <a href="/profile" class="button-secondary">Back to Profile</a>
+    <a href="/user-details" class="button-primary">Edit plan</a>
+  </div>
+
+  <section class="feedback-section">
+    <h2>Feedback 💬</h2>
+    <p>Please share your feedback to complete your fitness plan experience.</p>
+
+    <form action="/feedback" method="POST" class="feedback-form">
+      <div>
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" value="{{ user.name if user else '' }}" placeholder="Your name" required>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ user.email if user else '' }}" placeholder="Your email" required>
+      </div>
+      <div>
+        <label for="message">Message *</label>
+        <textarea id="message" name="message" rows="4" placeholder="Your feedback (required)" required></textarea>
+      </div>
+      <button type="submit" class="button-primary">Submit Feedback ✓</button>
+    </form>
+  </section>
+
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 FitGenAI. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/chatbot">Chatbot</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

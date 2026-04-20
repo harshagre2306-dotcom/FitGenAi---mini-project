@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Details | FitGenAI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+  .details-hero {
+    background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #22c55e 100%);
+    padding: 50px 0 70px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .details-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .details-title {
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .details-subtitle {
+    color: rgba(255,255,255,0.9);
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 1;
+  }
+  .form-container {
+    max-width: 700px;
+    margin: -40px auto 60px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+  }
+  .form-card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    padding: 40px;
+  }
+  .form-card h2 {
+    color: #0f172a;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+  .form-group label {
+    color: #64748b;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .form-group input,
+  .form-group select {
+    padding: 14px 18px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 1rem;
+    color: #0f172a;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    background: #f8fafc;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #0f766e;
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
+    background: #ffffff;
+  }
+  .form-group input::placeholder {
+    color: #94a3b8;
+  }
+  .form-group select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 18px;
+    padding-right: 44px;
+  }
+  .form-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 30px;
+    justify-content: center;
+  }
+  .form-actions .button-primary,
+  .form-actions .button-secondary {
+    min-width: 180px;
+  }
+  .edit-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    color: #ffffff;
+    border: 2px solid rgba(255,255,255,0.4);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .edit-btn:hover {
+    background: #ffffff;
+    color: #0f766e;
+  }
+  @media (max-width: 600px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .form-actions {
+      flex-direction: column;
+    }
+    .form-actions .button-primary,
+    .form-actions .button-secondary {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav class="main-nav">
+  <div class="nav-brand">FitGenAI</div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/profile">Profile</a></li>
+    <li><a href="/chatbot">Chat</a></li>
+    <li><a href="/progress">Progress</a></li>
+    <li><a href="/logout">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="details-hero">
+  <h1 class="details-title">Tell us about yourself</h1>
+  <p class="details-subtitle">We'll create a personalized fitness plan just for you</p>
+</div>
+
+<div class="form-container">
+  <div class="form-card">
+    <h2>Your Information</h2>
+    <form action="/processing" method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="age">Age</label>
+          <input type="number" id="age" name="age" placeholder="Enter your age" value="{{ details.age if details else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label for="height">Height (cm)</label>
+          <input type="number" id="height" name="height" placeholder="Enter height in cm" value="{{ details.height if details else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label for="weight">Weight (kg)</label>
+          <input type="number" id="weight" name="weight" placeholder="Enter weight in kg" value="{{ details.weight if details else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select gender</option>
+            <option value="male" {% if details and details.gender == 'male' %}selected{% endif %}>Male</option>
+            <option value="female" {% if details and details.gender == 'female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="goal">Fitness Goal</label>
+          <select id="goal" name="goal" required>
+            <option value="">Select your goal</option>
+            <option value="lose_weight" {% if details and details.goal == 'lose_weight' %}selected{% endif %}>Lose Weight</option>
+            <option value="stay_fit" {% if details and details.goal == 'stay_fit' %}selected{% endif %}>Stay Fit</option>
+            <option value="gain_muscle" {% if details and details.goal == 'gain_muscle' %}selected{% endif %}>Gain Muscle</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="activity">Activity Level</label>
+          <select id="activity" name="activity" required>
+            <option value="">Select activity level</option>
+            <option value="low" {% if details and details.activity == 'low' %}selected{% endif %}>Low (Sedentary)</option>
+            <option value="moderate" {% if details and details.activity == 'moderate' %}selected{% endif %}>Moderate (Active)</option>
+            <option value="high" {% if details and details.activity == 'high' %}selected{% endif %}>High (Very Active)</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label for="workout_type">Workout Preference</label>
+          <select id="workout_type" name="workout_type" required>
+            <option value="">Select workout type</option>
+            <option value="home" {% if details and details.workout_type == 'home' %}selected{% endif %}>Home Workout</option>
+            <option value="gym" {% if details and details.workout_type == 'gym' %}selected{% endif %}>Gym Workout</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a href="/profile" class="button-secondary">Cancel</a>
+        <button type="submit" class="button-primary">Create AI Plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 FitGenAI. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/chatbot">Chatbot</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Processing | FitGenAI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+  .processing-hero {
+    background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #22c55e 100%);
+    padding: 80px 0 100px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .processing-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .processing-title {
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .processing-subtitle {
+    color: rgba(255,255,255,0.9);
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 1;
+  }
+  .processing-container {
+    max-width: 600px;
+    margin: -50px auto 60px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+  .processing-card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    padding: 60px 40px;
+  }
+  .loader {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 30px;
+    border: 6px solid #e2e8f0;
+    border-top: 6px solid #0f766e;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .processing-card h2 {
+    color: #0f172a;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .processing-card p {
+    color: #64748b;
+    font-size: 1.1rem;
+  }
+  .ai-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    margin-top: 30px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0f766e, #22c55e);
+    border-radius: 999px;
+    animation: progress 3s ease-in-out infinite;
+  }
+  @keyframes progress {
+    0% { width: 0%; }
+    50% { width: 70%; }
+    100% { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="main-nav">
+  <div class="nav-brand">FitGenAI</div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/profile">Profile</a></li>
+    <li><a href="/chatbot">Chat</a></li>
+    <li><a href="/progress">Progress</a></li>
+    <li><a href="/logout">Logout</a></li>
+  </ul>
+</nav>
+
+<form id="autoForm" action="/result" method="POST">
+{% for key, value in data.items() %}
+<input type="hidden" name="{{ key }}" value="{{ value }}">
+{% endfor %}
+</form>
+
+<div class="processing-hero">
+  <h1 class="processing-title">AI is working</h1>
+  <p class="processing-subtitle">Creating your personalized fitness plan</p>
+</div>
+
+<div class="processing-container">
+  <div class="processing-card">
+    <div class="ai-icon">🤖</div>
+    <h2>Analyzing your data</h2>
+    <p>Generating your personalized plan...</p>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 FitGenAI. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/chatbot">Chatbot</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+setTimeout(() => {
+document.getElementById("autoForm").submit();
+}, 3000);
+</script>
+
+</body>
+</html>

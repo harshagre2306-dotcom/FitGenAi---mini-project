@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitGenAI Chatbot</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+.chat-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+.chat-box {
+  width: 480px;
+  max-width: 90vw;
+  padding: 9px;
+  margin: 0 auto;
+}
+
+.chat-box h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  color: #0f766e;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.chat-messages {
+  height: 400px;
+  overflow-y: auto;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.message {
+  margin: 12px 0;
+}
+
+.user-msg {
+  text-align: right;
+}
+
+.user-msg span {
+  background: linear-gradient(135deg, #eab308, #f59e0b);
+  color: #0f172a;
+  padding: 12px 18px;
+  border-radius: 22px;
+  display: inline-block;
+  max-width: 80%;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(234, 179, 8, 0.3);
+}
+
+.bot-msg {
+  text-align: left;
+}
+
+.bot-msg span {
+  background: #ffffff;
+  padding: 12px 18px;
+  border-radius: 22px;
+  display: inline-block;
+  max-width: 80%;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  line-height: 1.6;
+}
+
+.bot-msg span strong {
+  color: #0f766e;
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+.bot-msg span br + br {
+  margin-bottom: 8px;
+}
+
+.input-group {
+  display: flex;
+  gap: 12px;
+}
+
+.chat-input {
+  flex: 1;
+}
+
+.chat-input::placeholder {
+  color: #64748b;
+}
+
+.thinking {
+  opacity: 0.7;
+  font-style: italic;
+  color: #64748b;
+}
+
+@media (max-width: 640px) {
+  .chat-container {
+    padding: 24px 9px;
+  }
+  
+  .chat-box {
+    padding: 18px;
+  }
+  
+  .chat-messages {
+    height: 45vh;
+  }
+}
+</style>
+</head>
+<body>
+  <nav class="main-nav">
+    <div class="nav-brand">FitGenAI</div>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/profile">Profile</a></li>
+      <li><a href="/chatbot">Chat</a></li>
+      <li><a href="/progress">Progress</a></li>
+      <li><a href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="chat-container">
+    <div class="chat-box">
+      <h2>FitGenAI Chatbot 🤖</h2>
+      
+      <div id="messages" class="chat-messages"></div>
+      
+      <div class="input-group">
+        <input id="msg" class="chat-input" placeholder="Ask about workout or diet...">
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 FitGenAI. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/chatbot">Chatbot</a>
+        <a href="/profile">Profile</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Function to format the bot response with proper spacing
+    function formatBotResponse(text) {
+      // Convert markdown-style formatting to HTML
+      let formatted = text
+        // Convert **bold** to <strong>
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        // Convert numbered lists (1. 2. 3.) to proper HTML
+        .replace(/(\d+\.\s)/g, '<br>$1')
+        // Convert bullet points (• or -) to proper HTML
+        .replace(/[•\-]\s/g, '<br>• ')
+        // Convert line breaks to <br>
+        .replace(/\n/g, '<br>');
+      
+      return formatted;
+    }
+
+    // Load chat history on page load
+    async function loadChatHistory() {
+      try {
+        const response = await fetch("/chat-history");
+        const data = await response.json();
+        
+        const messages = document.getElementById("messages");
+        
+        if (data.history && data.history.length > 0) {
+          data.history.forEach(chat => {
+            // Add user message
+            messages.innerHTML += `<div class="message user-msg"><span>${chat.user_message}</span></div>`;
+            // Add bot reply
+            const formattedReply = formatBotResponse(chat.bot_reply);
+            messages.innerHTML += `<div class="message bot-msg"><span>${formattedReply}</span></div>`;
+          });
+          messages.scrollTop = messages.scrollHeight;
+        }
+      } catch (error) {
+        console.log("No chat history or not logged in");
+      }
+    }
+
+    // Load history when page loads
+    loadChatHistory();
+
+    async function sendMessage() {
+      const input = document.getElementById("msg");
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      const messages = document.getElementById("messages");
+      messages.innerHTML += `<div class="message user-msg"><span>${msg}</span></div>`;
+      input.value = "";
+      
+      const thinkingDiv = document.createElement("div");
+      thinkingDiv.className = "message bot-msg thinking";
+      thinkingDiv.id = "thinking";
+      thinkingDiv.innerHTML = "<span>Thinking...</span>";
+      messages.appendChild(thinkingDiv);
+      messages.scrollTop = messages.scrollHeight;
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await response.json();
+        thinkingDiv.remove();
+        const formattedReply = formatBotResponse(data.reply);
+        messages.innerHTML += `<div class="message bot-msg"><span>${formattedReply}</span></div>`;
+      } catch (error) {
+        thinkingDiv.remove();
+        messages.innerHTML += `<div class="message bot-msg"><span>Error: Try again</span></div>`;
+      }
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    document.getElementById("msg").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
+

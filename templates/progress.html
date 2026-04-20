@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress Tracking | FitGenAI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .progress-hero {
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #22c55e 100%);
+      padding: 50px 0 70px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .progress-title {
+      color: #ffffff;
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-subtitle {
+      color: rgba(255,255,255,0.9);
+      font-size: 1.1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-container {
+      max-width: 1000px;
+      margin: -40px auto 60px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .progress-card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 40px;
+      margin-bottom: 24px;
+    }
+    .progress-card h2 {
+      color: #0f172a;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    /* Reminder Banner */
+    .reminder-banner {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .reminder-icon {
+      font-size: 2rem;
+    }
+    .reminder-content {
+      flex: 1;
+    }
+    .reminder-content h3 {
+      color: #92400e;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+    .reminder-content p {
+      color: #b45309;
+      font-size: 0.95rem;
+    }
+    .reminder-btn {
+      background: #f59e0b;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .reminder-btn:hover {
+      background: #d97706;
+    }
+    /* Chart Section */
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin-bottom: 30px;
+    }
+    /* Form Styles */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group label {
+      color: #64748b;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .form-group input,
+    .form-group textarea {
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      color: #0f172a;
+      transition: border-color 0.2s ease;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #0f766e;
+    }
+    .form-group textarea {
+      grid-column: 1 / -1;
+    }
+    .progress-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 24px;
+      justify-content: center;
+    }
+    .progress-actions .button-primary {
+      min-width: 200px;
+    }
+    /* Weekly Stats */
+    .weekly-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .stat-box {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid #99f6e4;
+    }
+    .stat-box .stat-label {
+      color: #0f766e;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .stat-box .stat-value {
+      color: #0f172a;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .stat-box .stat-change {
+      font-size: 0.875rem;
+      margin-top: 4px;
+    }
+    .stat-box .gain { color: #dc2626; }
+    .stat-box .loss { color: #16a34a; }
+    /* History Table */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    .history-table th {
+      background: #0f766e;
+      color: #ffffff;
+      padding: 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .history-table td {
+      padding: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .history-table tr:hover {
+      background: #f8fafc;
+    }
+    .no-records {
+      text-align: center;
+      color: #64748b;
+      padding: 40px;
+      font-size: 1.1rem;
+    }
+    .weight-change {
+      font-weight: 700;
+    }
+    .weight-gain { color: #dc2626; }
+    .weight-loss { color: #16a34a; }
+    .weight-same { color: #64748b; }
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .history-table { font-size: 0.75rem; }
+      .history-table th, .history-table td { padding: 8px 6px; }
+      .reminder-banner { flex-direction: column; text-align: center; }
+      .weekly-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="main-nav">
+  <div class="nav-brand">FitGenAI</div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/profile">Profile</a></li>
+    <li><a href="/chatbot">Chat</a></li>
+    <li><a href="/progress">Progress</a></li>
+    <li><a href="/logout">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="progress-hero">
+  <h1 class="progress-title">Track Your Progress 📊</h1>
+  <p class="progress-subtitle">Monitor your fitness journey week by week</p>
+</div>
+
+<main class="progress-container">
+  <!-- Reminder Banner -->
+  {% if show_reminder %}
+  <div class="reminder-banner">
+    <div class="reminder-icon">⏰</div>
+    <div class="reminder-content">
+      <h3>Time to Update Your Progress!</h3>
+      <p>It's been a week since your last progress update. Let's keep tracking your fitness journey.</p>
+    </div>
+    <a href="#add-progress" class="reminder-btn">Log Now</a>
+  </div>
+  {% endif %}
+
+  <!-- Add New Progress Form -->
+  <div class="progress-card" id="add-progress">
+    <h2>Add This Week's Measurements</h2>
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="weight">Weight (kg) *</label>
+          <input type="number" id="weight" name="weight" step="0.1" placeholder="e.g., 70.5" required>
+        </div>
+        <div class="form-group">
+          <label for="chest">Chest (cm)</label>
+          <input type="number" id="chest" name="chest" step="0.1" placeholder="e.g., 100">
+        </div>
+        <div class="form-group">
+          <label for="waist">Waist (cm)</label>
+          <input type="number" id="waist" name="waist" step="0.1" placeholder="e.g., 80">
+        </div>
+        <div class="form-group">
+          <label for="hips">Hips (cm)</label>
+          <input type="number" id="hips" name="hips" step="0.1" placeholder="e.g., 95">
+        </div>
+        <div class="form-group">
+          <label for="arms">Arms (cm)</label>
+          <input type="number" id="arms" name="arms" step="0.1" placeholder="e.g., 35">
+        </div>
+        <div class="form-group">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Any notes about your progress..."></textarea>
+        </div>
+      </div>
+      <div class="progress-actions">
+        <button type="submit" class="button-primary">Save Progress ✓</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Progress Chart -->
+  {% if weekly_data and weekly_data|length > 0 %}
+  <div class="progress-card">
+    <h2>Weekly Weight Progress 📈</h2>
+    <div class="chart-container">
+      <canvas id="progressChart"></canvas>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Weekly Stats -->
+  {% if progress_records and progress_records|length > 0 %}
+  <div class="progress-card">
+    <h2>This Week's Summary</h2>
+    {% set this_week = progress_records[0] if progress_records else none %}
+    {% set last_week = progress_records[1] if progress_records|length > 1 else none %}
+    
+    <div class="weekly-stats">
+      <div class="stat-box">
+        <div class="stat-label">Current Weight</div>
+        <div class="stat-value">{{ this_week.weight if this_week else '-' }} kg</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Weekly Change</div>
+        {% if this_week and last_week %}
+          {% set change = this_week.weight - last_week.weight %}
+          <div class="stat-value stat-change {% if change > 0 %}gain{% elif change < 0 %}loss{% endif %}">
+            {% if change > 0 %}+{{ "%.1f"|format(change) }}{% elif change < 0 %}{{ "%.1f"|format(change) }}{% else %}No change{% endif %} kg
+          </div>
+        {% elif this_week and initial_weight %}
+          {% set change = this_week.weight - initial_weight %}
+          <div class="stat-value stat-change {% if change > 0 %}gain{% elif change < 0 %}loss{% endif %}">
+            {% if change > 0 %}+{{ "%.1f"|format(change) }}{% elif change < 0 %}{{ "%.1f"|format(change) }}{% else %}0{% endif %} kg
+          </div>
+        {% else %}
+          <div class="stat-value">-</div>
+        {% endif %}
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Entries</div>
+        <div class="stat-value">{{ progress_records|length }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Starting Weight</div>
+        <div class="stat-value">{{ initial_weight if initial_weight else '-' }} kg</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Progress History -->
+  <div class="progress-card">
+    <h2>Your Progress History</h2>
+    
+    {% if progress_records %}
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Weight</th>
+          <th>Change</th>
+          <th>Chest</th>
+          <th>Waist</th>
+          <th>Hips</th>
+          <th>Arms</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in progress_records %}
+        <tr>
+          <td>{{ record.recorded_at.strftime('%d %b %Y') }}</td>
+          <td><strong>{{ record.weight }} kg</strong></td>
+          <td>
+            {% if loop.index < loop.length %}
+              {% set prev_weight = progress_records[loop.index].weight %}
+              {% set change = record.weight - prev_weight %}
+              {% if change > 0 %}
+                <span class="weight-change weight-gain">+{{ "%.1f"|format(change) }}</span>
+              {% elif change < 0 %}
+                <span class="weight-change weight-loss">{{ "%.1f"|format(change) }}</span>
+              {% else %}
+                <span class="weight-change weight-same">0</span>
+              {% endif %}
+            {% else %}
+              {% if initial_weight %}
+                {% set change = record.weight - initial_weight %}
+                {% if change > 0 %}
+                  <span class="weight-change weight-gain">+{{ "%.1f"|format(change) }}</span>
+                {% elif change < 0 %}
+                  <span class="weight-change weight-loss">{{ "%.1f"|format(change) }}</span>
+                {% else %}
+                  <span class="weight-change weight-same">0</span>
+                {% endif %}
+              {% else %}
+                <span class="weight-same">-</span>
+              {% endif %}
+            {% endif %}
+          </td>
+          <td>{{ record.chest if record.chest else '-' }}</td>
+          <td>{{ record.waist if record.waist else '-' }}</td>
+          <td>{{ record.hips if record.hips else '-' }}</td>
+          <td>{{ record.arms if record.arms else '-' }}</td>
+          <td>{{ record.notes[:30] if record.notes else '-' }}{% if record.notes and record.notes|length > 30 %}...{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="no-records">
+      <p>No progress records yet. Start tracking your fitness journey today!</p>
+    </div>
+    {% endif %}
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 FitGenAI. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/chatbot">Chatbot</a>
+      <a href="/profile">Profile</a>
+    </div>
+  </div>
+</footer>
+
+{% if weekly_data and weekly_data|length > 0 %}
+<script>
+  const ctx = document.getElementById('progressChart').getContext('2d');
+  const labels = {{ weekly_data|map(attribute='date')|list|tojson }};
+  const weights = {{ weekly_data|map(attribute='avg_weight')|list|tojson }};
+  
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Weight (kg)',
+        data: weights,
+        borderColor: '#0f766e',
+        backgroundColor: 'rgba(15, 118, 110, 0.1)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#0f766e',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        pointRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top'
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: false,
+          title: {
+            display: true,
+            text: 'Weight (kg)'
+          }
+        },
+        x: {
+          title: {
+            display: true,
+            text: 'Date'
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+
+</body>
+</html>
